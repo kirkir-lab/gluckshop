@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 import path from "path";
 dotenv.config({ path: path.join(process.cwd(), ".env.local") });
 
-import { supabaseServer } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 import { hashPassword } from "@/lib/auth/password";
 
 async function main() {
@@ -12,7 +12,12 @@ async function main() {
     process.exit(1);
   }
   const passwordHash = await hashPassword(password);
-  const { error } = await supabaseServer()
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false } }
+  );
+  const { error } = await supabase
     .from("admin_users")
     .insert({ username, password_hash: passwordHash });
   if (error) {
