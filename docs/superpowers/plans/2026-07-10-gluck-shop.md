@@ -892,25 +892,27 @@ Create `app/api/admin/products/[id]/route.ts`:
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const db = supabaseServer();
   const { data: product, error } = await db
     .from("products")
     .select("*")
-    .eq("id", params.id)
+    .eq("id", id)
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 404 });
 
   const { data: variants } = await db
     .from("variants")
     .select("*")
-    .eq("product_id", params.id)
+    .eq("product_id", id)
     .order("created_at", { ascending: true });
 
   return NextResponse.json({ product, variants: variants ?? [] });
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const body = await request.json();
   const { error } = await supabaseServer()
     .from("products")
@@ -922,13 +924,14 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       images: body.images ?? [],
       updated_at: new Date().toISOString(),
     })
-    .eq("id", params.id);
+    .eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  const { error } = await supabaseServer().from("products").delete().eq("id", params.id);
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { error } = await supabaseServer().from("products").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
@@ -1225,7 +1228,8 @@ Create `app/api/admin/variants/[id]/route.ts`:
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const body = await request.json();
   const { error } = await supabaseServer()
     .from("variants")
@@ -1239,17 +1243,20 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       image_url: body.imageUrl ?? null,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", params.id);
+    .eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  const { error } = await supabaseServer().from("variants").delete().eq("id", params.id);
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { error } = await supabaseServer().from("variants").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 ```
+
+**Next.js 16 note:** route handler `params` is a `Promise` in this Next.js version — always `const { id } = await params;` before use, never destructure/access synchronously (this bit Task 5's `products/[id]/route.ts` with a 500 error until fixed).
 
 - [ ] **Step 4: Add the variants section to the product edit page**
 
@@ -1542,7 +1549,8 @@ Create `app/api/admin/shipping-zones/[id]/route.ts`:
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const body = await request.json();
   const { error } = await supabaseServer()
     .from("shipping_zones")
@@ -1552,17 +1560,20 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       is_fallback: body.isFallback ?? false,
       cost: body.cost,
     })
-    .eq("id", params.id);
+    .eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  const { error } = await supabaseServer().from("shipping_zones").delete().eq("id", params.id);
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { error } = await supabaseServer().from("shipping_zones").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 ```
+
+**Next.js 16 note:** route handler `params` is a `Promise` in this Next.js version — always `const { id } = await params;` before use.
 
 - [ ] **Step 2: Write the shipping zones admin page**
 
@@ -2922,7 +2933,8 @@ const VALID_STATUSES = [
   "cancelado",
 ];
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const body = await request.json();
   if (!VALID_STATUSES.includes(body.status)) {
     return NextResponse.json({ error: "Estado inválido" }, { status: 400 });
@@ -2930,11 +2942,13 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   const { error } = await supabaseServer()
     .from("orders")
     .update({ status: body.status, updated_at: new Date().toISOString() })
-    .eq("id", params.id);
+    .eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 ```
+
+**Next.js 16 note:** route handler `params` is a `Promise` in this Next.js version — always `const { id } = await params;` before use.
 
 - [ ] **Step 2: Write the orders admin page**
 
