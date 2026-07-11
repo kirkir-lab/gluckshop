@@ -22,7 +22,11 @@ export default async function HomePage() {
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
           {products.map((p) => (
-            <Link key={p.id} href={`/products/${p.id}`}>
+            <Link
+              key={p.id}
+              href={`/products/${p.id}`}
+              className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+            >
               <ProductCard name={p.name} category={p.category} imageUrl={p.images[0] ?? null} minPrice={p.minPrice} />
             </Link>
           ))}
