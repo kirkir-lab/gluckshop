@@ -1,23 +1,29 @@
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Product, Variant } from "@/lib/types";
 
-export async function getActiveProducts(): Promise<Product[]> {
+export type ProductListItem = Product & { minPrice: number | null };
+
+export async function getActiveProducts(): Promise<ProductListItem[]> {
   const { data, error } = await supabaseBrowser()
     .from("products")
-    .select("id, name, description, category, status, images, created_at, updated_at")
+    .select("id, name, description, category, status, images, created_at, updated_at, variants(price)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((p) => ({
-    id: p.id,
-    name: p.name,
-    description: p.description,
-    category: p.category,
-    status: p.status,
-    images: p.images,
-    createdAt: p.created_at,
-    updatedAt: p.updated_at,
-  }));
+  return (data ?? []).map((p) => {
+    const prices = (p.variants ?? []).map((v: { price: number }) => Number(v.price));
+    return {
+      id: p.id,
+      name: p.name,
+      description: p.description,
+      category: p.category,
+      status: p.status,
+      images: p.images,
+      createdAt: p.created_at,
+      updatedAt: p.updated_at,
+      minPrice: prices.length > 0 ? Math.min(...prices) : null,
+    };
+  });
 }
 
 export async function getProductWithVariants(
