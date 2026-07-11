@@ -27,11 +27,12 @@ export async function getProductWithVariants(
   const { data: product, error } = await db.from("products").select("*").eq("id", id).single();
   if (error) throw error;
 
-  const { data: variants } = await db
+  const { data: variants, error: variantsError } = await db
     .from("variants")
     .select("*")
     .eq("product_id", id)
     .order("created_at", { ascending: true });
+  if (variantsError) throw variantsError;
 
   return {
     product: {
