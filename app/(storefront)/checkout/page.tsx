@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import { getCart, cartTotal, clearCart } from "@/lib/cart/cart-storage";
 import { matchZone } from "@/lib/shipping/match-zone";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import Button from "@/components/Button";
+import RadioCardGroup from "@/components/RadioCardGroup";
 import type { CartLine, ShippingZone } from "@/lib/types";
+
+type FormErrors = Partial<Record<"name" | "email" | "phone" | "address" | "postalCode", string>>;
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -23,6 +27,7 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<"mercadopago" | "transfer">("mercadopago");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
 
   useEffect(() => {
     setCart(getCart());
@@ -46,9 +51,25 @@ export default function CheckoutPage() {
   const shippingCost = shippingMethod === "pickup" ? 0 : matchedZone?.cost ?? 0;
   const total = cartTotal(cart) + shippingCost;
 
+  function validate(): FormErrors {
+    const errors: FormErrors = {};
+    if (!form.name.trim()) errors.name = "Ingresá tu nombre y apellido.";
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) errors.email = "Ingresá un email válido.";
+    if (!form.phone.trim()) errors.phone = "Ingresá un teléfono de contacto.";
+    if (shippingMethod === "courier") {
+      if (!form.address.trim()) errors.address = "Ingresá la dirección de envío.";
+      if (!postalCode.trim()) errors.postalCode = "Ingresá el código postal.";
+    }
+    return errors;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const errors = validate();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
 
     if (shippingMethod === "courier" && !matchedZone) {
       setError("No pudimos calcular el envío para ese código postal. Probá con otro o elegí retiro en local.");
@@ -90,99 +111,123 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="px-6 py-10">
-      <form onSubmit={handleSubmit} className="mx-auto max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow">
-        <h1 className="text-2xl font-bold text-ink">Checkout</h1>
+    <div className="mx-auto max-w-4xl px-6 py-10">
+      <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-3">
+        <div className="space-y-4 rounded-2xl bg-white p-6 shadow md:col-span-2">
+          <h1 className="text-2xl font-bold text-ink">Checkout</h1>
 
-        <input
-          className="w-full rounded border px-3 py-2"
-          placeholder="Nombre y apellido"
-          required
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <input
-          className="w-full rounded border px-3 py-2"
-          placeholder="Email"
-          type="email"
-          required
-          value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-        />
-        <input
-          className="w-full rounded border px-3 py-2"
-          placeholder="Teléfono"
-          required
-          value={form.phone}
-          onChange={(e) => setForm({ ...form, phone: e.target.value })}
-        />
+          <div>
+            <input
+              className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.name ? "border-red-400" : "border-ink/20"}`}
+              placeholder="Nombre y apellido"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+            {fieldErrors.name && <p className="mt-1 text-sm text-red-600">{fieldErrors.name}</p>}
+          </div>
 
-        <div>
-          <label className="mb-2 block font-semibold text-ink">Envío</label>
-          <select
-            className="w-full rounded border px-3 py-2"
-            value={shippingMethod}
-            onChange={(e) => setShippingMethod(e.target.value as "pickup" | "courier")}
-          >
-            <option value="pickup">Retiro en el local</option>
-            <option value="courier">Envío a domicilio</option>
-          </select>
+          <div>
+            <input
+              className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.email ? "border-red-400" : "border-ink/20"}`}
+              placeholder="Email"
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+            {fieldErrors.email && <p className="mt-1 text-sm text-red-600">{fieldErrors.email}</p>}
+          </div>
+
+          <div>
+            <input
+              className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.phone ? "border-red-400" : "border-ink/20"}`}
+              placeholder="Teléfono"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            />
+            {fieldErrors.phone && <p className="mt-1 text-sm text-red-600">{fieldErrors.phone}</p>}
+          </div>
+
+          <div>
+            <p className="mb-2 font-semibold text-ink">Envío</p>
+            <RadioCardGroup
+              name="Método de envío"
+              value={shippingMethod}
+              onChange={(v) => setShippingMethod(v as "pickup" | "courier")}
+              options={[
+                { value: "pickup", label: "Retiro en el local", description: "Sin costo" },
+                { value: "courier", label: "Envío a domicilio", description: "Costo según código postal" },
+              ]}
+            />
+          </div>
+
+          {shippingMethod === "courier" ? (
+            <>
+              <div>
+                <input
+                  className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.address ? "border-red-400" : "border-ink/20"}`}
+                  placeholder="Dirección"
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                />
+                {fieldErrors.address && <p className="mt-1 text-sm text-red-600">{fieldErrors.address}</p>}
+              </div>
+              <div>
+                <input
+                  className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.postalCode ? "border-red-400" : "border-ink/20"}`}
+                  placeholder="Código postal"
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                />
+                {fieldErrors.postalCode && <p className="mt-1 text-sm text-red-600">{fieldErrors.postalCode}</p>}
+                {postalCode && (
+                  <p className="mt-1 text-sm text-ink/70">
+                    {matchedZone ? `Costo de envío (${matchedZone.name}): $${matchedZone.cost}` : "Calculando…"}
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <input
+              className="w-full rounded border border-ink/20 px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+              placeholder="¿Cuándo pasás a retirar? (día/horario aprox.)"
+              value={form.pickupNote}
+              onChange={(e) => setForm({ ...form, pickupNote: e.target.value })}
+            />
+          )}
+
+          <div>
+            <p className="mb-2 font-semibold text-ink">Forma de pago</p>
+            <RadioCardGroup
+              name="Forma de pago"
+              value={paymentMethod}
+              onChange={(v) => setPaymentMethod(v as "mercadopago" | "transfer")}
+              options={[
+                { value: "mercadopago", label: "Mercado Pago", description: "Pago online" },
+                { value: "transfer", label: "Transferencia / WhatsApp", description: "Coordinás por WhatsApp" },
+              ]}
+            />
+          </div>
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
 
-        {shippingMethod === "courier" ? (
-          <>
-            <input
-              className="w-full rounded border px-3 py-2"
-              placeholder="Dirección"
-              required
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-            />
-            <input
-              className="w-full rounded border px-3 py-2"
-              placeholder="Código postal"
-              required
-              value={postalCode}
-              onChange={(e) => setPostalCode(e.target.value)}
-            />
-            {postalCode && (
-              <p className="text-sm text-ink/70">
-                {matchedZone ? `Costo de envío (${matchedZone.name}): $${matchedZone.cost}` : "Calculando…"}
-              </p>
-            )}
-          </>
-        ) : (
-          <input
-            className="w-full rounded border px-3 py-2"
-            placeholder="¿Cuándo pasás a retirar? (día/horario aprox.)"
-            value={form.pickupNote}
-            onChange={(e) => setForm({ ...form, pickupNote: e.target.value })}
-          />
-        )}
-
-        <div>
-          <label className="mb-2 block font-semibold text-ink">Forma de pago</label>
-          <select
-            className="w-full rounded border px-3 py-2"
-            value={paymentMethod}
-            onChange={(e) => setPaymentMethod(e.target.value as "mercadopago" | "transfer")}
-          >
-            <option value="mercadopago">Mercado Pago</option>
-            <option value="transfer">Transferencia / WhatsApp</option>
-          </select>
+        <div className="h-fit space-y-4 rounded-2xl bg-white p-6 shadow">
+          <h2 className="font-semibold text-ink">Resumen</h2>
+          <div className="space-y-1 text-sm text-ink/70">
+            <div className="flex justify-between">
+              <span>Productos</span>
+              <span>${cartTotal(cart)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Envío</span>
+              <span>${shippingCost}</span>
+            </div>
+          </div>
+          <p className="border-t border-ink/10 pt-3 text-lg font-bold text-ink">Total: ${total}</p>
+          <Button type="submit" disabled={submitting || cart.length === 0} className="w-full">
+            {submitting ? "Procesando…" : "Confirmar pedido"}
+          </Button>
         </div>
-
-        <p className="text-lg font-bold text-ink">Total: ${total}</p>
-
-        {error && <p className="text-sm text-red-600">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={submitting || cart.length === 0}
-          className="w-full rounded-lg bg-yellow py-3 font-semibold text-ink disabled:opacity-50"
-        >
-          {submitting ? "Procesando…" : "Confirmar pedido"}
-        </button>
       </form>
     </div>
   );
