@@ -21,7 +21,7 @@ export default function CartPage() {
   }
 
   return (
-    <main className="min-h-screen bg-mint px-6 py-10">
+    <div className="px-6 py-10">
       <h1 className="text-2xl font-bold text-ink">Tu carrito</h1>
 
       {cart.length === 0 && <p className="mt-4 text-ink/70">El carrito está vacío.</p>}
@@ -57,6 +57,6 @@ export default function CartPage() {
           </Link>
         </div>
       )}
-    </main>
+    </div>
   );
 }

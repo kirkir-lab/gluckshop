@@ -40,7 +40,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <main className="min-h-screen bg-mint px-6 py-10">
+    <div className="px-6 py-10">
       <div className="mx-auto max-w-2xl rounded-2xl bg-white p-6 shadow">
         <h1 className="text-2xl font-bold text-ink">{product.name}</h1>
         {product.description && <p className="mt-2 text-ink/80">{product.description}</p>}
@@ -71,6 +71,6 @@ export default function ProductDetailPage() {
           </button>
         )}
       </div>
-    </main>
+    </div>
   );
 }

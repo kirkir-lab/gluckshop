@@ -90,7 +90,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-mint px-6 py-10">
+    <div className="px-6 py-10">
       <form onSubmit={handleSubmit} className="mx-auto max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow">
         <h1 className="text-2xl font-bold text-ink">Checkout</h1>
 
@@ -184,6 +184,6 @@ export default function CheckoutPage() {
           {submitting ? "Procesando…" : "Confirmar pedido"}
         </button>
       </form>
-    </main>
+    </div>
   );
 }

@@ -15,6 +15,7 @@ export function getCart(): CartLine[] {
 function saveCart(cart: CartLine[]) {
   if (!isBrowser()) return;
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+  window.dispatchEvent(new Event("cart:updated"));
 }
 
 export function addToCart(line: CartLine) {

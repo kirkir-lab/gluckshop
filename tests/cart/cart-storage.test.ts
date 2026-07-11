@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { getCart, addToCart, updateQuantity, removeFromCart, clearCart, cartTotal } from "@/lib/cart/cart-storage";
 
 const line = {
@@ -47,5 +47,13 @@ describe("cart storage", () => {
     addToCart(line);
     addToCart({ ...line, variantId: "v2", unitPrice: 3000, quantity: 2 });
     expect(cartTotal(getCart())).toBe(5000 * 1 + 3000 * 2);
+  });
+
+  it("dispatches a cart:updated event when the cart changes", () => {
+    const handler = vi.fn();
+    window.addEventListener("cart:updated", handler);
+    addToCart(line);
+    window.removeEventListener("cart:updated", handler);
+    expect(handler).toHaveBeenCalledTimes(1);
   });
 });
