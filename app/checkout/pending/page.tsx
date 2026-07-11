@@ -1,8 +1,9 @@
 "use client";
 
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
-export default function CheckoutPendingPage() {
+function PendingContent() {
   const params = useSearchParams();
   const orderId = params.get("orderId");
   const whatsapp = params.get("whatsapp");
@@ -26,5 +27,13 @@ export default function CheckoutPendingPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function CheckoutPendingPage() {
+  return (
+    <Suspense fallback={null}>
+      <PendingContent />
+    </Suspense>
   );
 }

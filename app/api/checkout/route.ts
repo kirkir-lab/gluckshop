@@ -78,15 +78,22 @@ export async function POST(request: NextRequest) {
   }
 
   if (body.paymentMethod === "mercadopago") {
-    const { data: items } = await db
+    const { data: items, error: itemsError } = await db
       .from("order_items")
       .select("variant_id, quantity, unit_price")
       .eq("order_id", orderId);
 
+    if (itemsError || !items || items.length === 0) {
+      return NextResponse.json(
+        { error: "No pudimos generar el link de pago. Contactanos con tu número de pedido." },
+        { status: 500 }
+      );
+    }
+
     const { createPreference } = await import("@/lib/mercadopago/client");
     const redirectUrl = await createPreference({
       orderId,
-      items: (items ?? []).map((i) => ({
+      items: items.map((i) => ({
         title: `Variante ${i.variant_id}`,
         unitPrice: Number(i.unit_price),
         quantity: i.quantity,
