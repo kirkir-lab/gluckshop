@@ -77,6 +77,25 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  // Mercado Pago preference creation is added in Task 12.
-  return NextResponse.json({ orderId, redirectUrl: null });
+  if (body.paymentMethod === "mercadopago") {
+    const { data: items } = await db
+      .from("order_items")
+      .select("variant_id, quantity, unit_price")
+      .eq("order_id", orderId);
+
+    const { createPreference } = await import("@/lib/mercadopago/client");
+    const redirectUrl = await createPreference({
+      orderId,
+      items: (items ?? []).map((i) => ({
+        title: `Variante ${i.variant_id}`,
+        unitPrice: Number(i.unit_price),
+        quantity: i.quantity,
+      })),
+      shippingCost,
+    });
+
+    return NextResponse.json({ orderId, redirectUrl });
+  }
+
+  return NextResponse.json({ orderId });
 }
