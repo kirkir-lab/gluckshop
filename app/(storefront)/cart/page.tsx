@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { getCart, updateQuantity, removeFromCart, cartTotal } from "@/lib/cart/cart-storage";
 import Button from "@/components/Button";
 import QuantityStepper from "@/components/QuantityStepper";
@@ -63,9 +62,7 @@ export default function CartPage() {
 
           <div className="mt-6 flex items-center justify-between rounded-xl bg-white p-4 shadow">
             <p className="text-lg font-bold text-ink">Total: ${cartTotal(cart)}</p>
-            <Link href="/checkout">
-              <Button>Ir a pagar</Button>
-            </Link>
+            <Button href="/checkout">Ir a pagar</Button>
           </div>
         </>
       )}

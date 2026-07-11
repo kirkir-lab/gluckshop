@@ -20,9 +20,9 @@ function PendingContent() {
           Tu pedido <strong>{orderId}</strong> está pendiente de pago por transferencia.
         </p>
         {whatsapp && (
-          <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-6 inline-block">
-            <Button>Coordinar por WhatsApp</Button>
-          </a>
+          <Button href={whatsapp} target="_blank" rel="noreferrer" className="mt-6">
+            Coordinar por WhatsApp
+          </Button>
         )}
       </div>
     </div>

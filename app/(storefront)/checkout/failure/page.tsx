@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Button from "@/components/Button";
 
 export default function CheckoutFailurePage() {
@@ -10,9 +9,9 @@ export default function CheckoutFailurePage() {
         </span>
         <h1 className="mt-4 text-2xl font-bold text-ink">El pago no se pudo procesar</h1>
         <p className="mt-2 text-ink/80">Podés intentar de nuevo desde tu carrito.</p>
-        <Link href="/cart" className="mt-6 inline-block">
-          <Button variant="secondary">Volver al carrito</Button>
-        </Link>
+        <Button href="/cart" variant="secondary" className="mt-6">
+          Volver al carrito
+        </Button>
       </div>
     </div>
   );

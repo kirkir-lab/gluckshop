@@ -23,9 +23,7 @@ export default function ProductCard({ name, category, imageUrl, minPrice }: Prod
         )}
       </div>
       {category && (
-        <Badge className="mb-2" tone="default">
-          {category}
-        </Badge>
+        <Badge className="mb-2">{category}</Badge>
       )}
       <h2 className="font-semibold text-ink">{name}</h2>
       {minPrice !== null && <p className="mt-1 text-sm text-ink/70">Desde ${minPrice}</p>}

@@ -117,34 +117,64 @@ export default function CheckoutPage() {
           <h1 className="text-2xl font-bold text-ink">Checkout</h1>
 
           <div>
+            <label htmlFor="checkout-name" className="sr-only">
+              Nombre y apellido
+            </label>
             <input
+              id="checkout-name"
               className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.name ? "border-red-400" : "border-ink/20"}`}
               placeholder="Nombre y apellido"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
+              aria-invalid={!!fieldErrors.name}
+              aria-describedby={fieldErrors.name ? "checkout-name-error" : undefined}
             />
-            {fieldErrors.name && <p className="mt-1 text-sm text-red-600">{fieldErrors.name}</p>}
+            {fieldErrors.name && (
+              <p id="checkout-name-error" className="mt-1 text-sm text-red-600">
+                {fieldErrors.name}
+              </p>
+            )}
           </div>
 
           <div>
+            <label htmlFor="checkout-email" className="sr-only">
+              Email
+            </label>
             <input
+              id="checkout-email"
               className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.email ? "border-red-400" : "border-ink/20"}`}
               placeholder="Email"
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
+              aria-invalid={!!fieldErrors.email}
+              aria-describedby={fieldErrors.email ? "checkout-email-error" : undefined}
             />
-            {fieldErrors.email && <p className="mt-1 text-sm text-red-600">{fieldErrors.email}</p>}
+            {fieldErrors.email && (
+              <p id="checkout-email-error" className="mt-1 text-sm text-red-600">
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
           <div>
+            <label htmlFor="checkout-phone" className="sr-only">
+              Teléfono
+            </label>
             <input
+              id="checkout-phone"
               className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.phone ? "border-red-400" : "border-ink/20"}`}
               placeholder="Teléfono"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              aria-invalid={!!fieldErrors.phone}
+              aria-describedby={fieldErrors.phone ? "checkout-phone-error" : undefined}
             />
-            {fieldErrors.phone && <p className="mt-1 text-sm text-red-600">{fieldErrors.phone}</p>}
+            {fieldErrors.phone && (
+              <p id="checkout-phone-error" className="mt-1 text-sm text-red-600">
+                {fieldErrors.phone}
+              </p>
+            )}
           </div>
 
           <div>
@@ -163,22 +193,42 @@ export default function CheckoutPage() {
           {shippingMethod === "courier" ? (
             <>
               <div>
+                <label htmlFor="checkout-address" className="sr-only">
+                  Dirección
+                </label>
                 <input
+                  id="checkout-address"
                   className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.address ? "border-red-400" : "border-ink/20"}`}
                   placeholder="Dirección"
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  aria-invalid={!!fieldErrors.address}
+                  aria-describedby={fieldErrors.address ? "checkout-address-error" : undefined}
                 />
-                {fieldErrors.address && <p className="mt-1 text-sm text-red-600">{fieldErrors.address}</p>}
+                {fieldErrors.address && (
+                  <p id="checkout-address-error" className="mt-1 text-sm text-red-600">
+                    {fieldErrors.address}
+                  </p>
+                )}
               </div>
               <div>
+                <label htmlFor="checkout-postal-code" className="sr-only">
+                  Código postal
+                </label>
                 <input
+                  id="checkout-postal-code"
                   className={`w-full rounded border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ${fieldErrors.postalCode ? "border-red-400" : "border-ink/20"}`}
                   placeholder="Código postal"
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
+                  aria-invalid={!!fieldErrors.postalCode}
+                  aria-describedby={fieldErrors.postalCode ? "checkout-postal-code-error" : undefined}
                 />
-                {fieldErrors.postalCode && <p className="mt-1 text-sm text-red-600">{fieldErrors.postalCode}</p>}
+                {fieldErrors.postalCode && (
+                  <p id="checkout-postal-code-error" className="mt-1 text-sm text-red-600">
+                    {fieldErrors.postalCode}
+                  </p>
+                )}
                 {postalCode && (
                   <p className="mt-1 text-sm text-ink/70">
                     {matchedZone ? `Costo de envío (${matchedZone.name}): $${matchedZone.cost}` : "Calculando…"}
