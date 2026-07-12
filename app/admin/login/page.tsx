@@ -8,10 +8,12 @@ export default function AdminLoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
     const res = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -20,6 +22,7 @@ export default function AdminLoginPage() {
     if (!res.ok) {
       const body = await res.json();
       setError(body.error ?? "Error al iniciar sesión.");
+      setSubmitting(false);
       return;
     }
     router.push("/admin/products");
@@ -43,8 +46,12 @@ export default function AdminLoginPage() {
           onChange={(e) => setPassword(e.target.value)}
         />
         {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
-        <button className="w-full rounded-lg bg-yellow py-2 font-semibold text-ink" type="submit">
-          Ingresar
+        <button
+          className="w-full rounded-lg bg-yellow py-2 font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+          type="submit"
+          disabled={submitting}
+        >
+          {submitting ? "Ingresando…" : "Ingresar"}
         </button>
       </form>
     </main>

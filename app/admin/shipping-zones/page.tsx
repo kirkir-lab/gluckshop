@@ -37,7 +37,8 @@ export default function ShippingZonesPage() {
     load();
   }
 
-  async function handleDelete(id: string) {
+  async function handleDelete(id: string, name: string) {
+    if (!window.confirm(`¿Eliminar la zona "${name}"? Esta acción no se puede deshacer.`)) return;
     await fetch(`/api/admin/shipping-zones/${id}`, { method: "DELETE" });
     load();
   }
@@ -45,32 +46,38 @@ export default function ShippingZonesPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <h1 className="text-2xl font-bold">Zonas de envío</h1>
-      <table className="w-full rounded-lg bg-white shadow">
-        <thead>
-          <tr className="border-b text-left">
-            <th className="p-3">Zona</th>
-            <th className="p-3">CPs</th>
-            <th className="p-3">Fallback</th>
-            <th className="p-3">Costo</th>
-            <th className="p-3"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {zones.map((z) => (
-            <tr key={z.id} className="border-b last:border-0">
-              <td className="p-3">{z.name}</td>
-              <td className="p-3">{z.postal_codes.join(", ")}</td>
-              <td className="p-3">{z.is_fallback ? "Sí" : "No"}</td>
-              <td className="p-3">${z.cost}</td>
-              <td className="p-3">
-                <button onClick={() => handleDelete(z.id)} className="text-red-700">
-                  Eliminar
-                </button>
-              </td>
+      {zones.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-500">
+          Todavía no hay zonas de envío cargadas.
+        </p>
+      ) : (
+        <table className="w-full rounded-lg bg-white shadow">
+          <thead>
+            <tr className="border-b text-left">
+              <th className="p-3">Zona</th>
+              <th className="p-3">CPs</th>
+              <th className="p-3">Fallback</th>
+              <th className="p-3">Costo</th>
+              <th className="p-3"></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {zones.map((z) => (
+              <tr key={z.id} className="border-b last:border-0">
+                <td className="p-3">{z.name}</td>
+                <td className="p-3">{z.postal_codes.join(", ")}</td>
+                <td className="p-3">{z.is_fallback ? "Sí" : "No"}</td>
+                <td className="p-3">${z.cost}</td>
+                <td className="p-3">
+                  <button onClick={() => handleDelete(z.id, z.name)} className="text-red-700">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
 
       <div className="rounded-lg bg-white p-6 shadow">
         <h2 className="mb-3 text-lg font-bold">Nueva zona</h2>

@@ -145,46 +145,65 @@ export default function EditProductPage() {
       </div>
 
       <div className="rounded-lg bg-white p-6 shadow">
-        <h2 className="mb-4 text-lg font-bold">Variantes</h2>
-        <div className="mb-4 overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="border-b">
-              <th className="p-2">Tamaño</th>
-              <th className="p-2">Tela</th>
-              <th className="p-2">Diseño</th>
-              <th className="p-2">Precio</th>
-              <th className="p-2">Stock</th>
-              <th className="p-2">Imagen</th>
-              <th className="p-2"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {variants.map((v) => (
-              <tr key={v.id} className="border-b last:border-0">
-                <td className="p-2">{v.size ?? "—"}</td>
-                <td className="p-2">{v.fabric ?? "—"}</td>
-                <td className="p-2">{v.design ?? "—"}</td>
-                <td className="p-2">${v.price}</td>
-                <td className="p-2">{v.stock}</td>
-                <td className="p-2">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    disabled={uploading}
-                    onChange={(e) => e.target.files && handleUploadImage(v.id, e.target.files[0])}
-                  />
-                </td>
-                <td className="p-2">
-                  <button onClick={() => handleDeleteVariant(v.id)} className="text-red-700">
-                    Eliminar
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
+        <h2 className="mb-1 text-lg font-bold">Variantes</h2>
+        <p className="mb-4 text-sm text-gray-500">
+          Las fotos se suben por variante — agregá el talle/tela/diseño primero y después vas a poder subirle una imagen a cada una.
+        </p>
+
+        {variants.length === 0 ? (
+          <p className="mb-4 rounded border border-dashed border-gray-300 p-4 text-center text-sm text-gray-500">
+            Todavía no hay variantes. Agregá una abajo para poder subirle una foto.
+          </p>
+        ) : (
+          <div className="mb-4 overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b">
+                  <th className="p-2">Tamaño</th>
+                  <th className="p-2">Tela</th>
+                  <th className="p-2">Diseño</th>
+                  <th className="p-2">Precio</th>
+                  <th className="p-2">Stock</th>
+                  <th className="p-2">Imagen</th>
+                  <th className="p-2"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {variants.map((v) => (
+                  <tr key={v.id} className="border-b last:border-0">
+                    <td className="p-2">{v.size ?? "—"}</td>
+                    <td className="p-2">{v.fabric ?? "—"}</td>
+                    <td className="p-2">{v.design ?? "—"}</td>
+                    <td className="p-2">${v.price}</td>
+                    <td className="p-2">{v.stock}</td>
+                    <td className="p-2">
+                      <div className="flex items-center gap-2">
+                        {v.imageUrl && (
+                          <img
+                            src={v.imageUrl}
+                            alt=""
+                            className="h-10 w-10 rounded object-cover"
+                          />
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploading}
+                          onChange={(e) => e.target.files && handleUploadImage(v.id, e.target.files[0])}
+                        />
+                      </div>
+                    </td>
+                    <td className="p-2">
+                      <button onClick={() => handleDeleteVariant(v.id)} className="text-red-700">
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2">
           <input
