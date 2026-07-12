@@ -6,12 +6,13 @@ type ProductCardProps = {
   category: string | null;
   imageUrl: string | null;
   minPrice: number | null;
+  description: string | null;
 };
 
-export default function ProductCard({ name, category, imageUrl, minPrice }: ProductCardProps) {
+export default function ProductCard({ name, category, imageUrl, minPrice, description }: ProductCardProps) {
   return (
-    <div className="group rounded-2xl bg-white p-4 shadow transition-shadow duration-150 hover:shadow-lg">
-      <div className="mb-3 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-mint/40">
+    <div className="group flex items-center gap-[18px] rounded-2xl bg-white p-4 shadow transition-shadow duration-150 hover:shadow-lg">
+      <div className="flex h-[120px] w-[120px] flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-mint/40">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -22,11 +23,14 @@ export default function ProductCard({ name, category, imageUrl, minPrice }: Prod
           <GluckLogo variant="icon" className="opacity-30" />
         )}
       </div>
-      {category && (
-        <Badge className="mb-2">{category}</Badge>
+      <div className="min-w-0 flex-1">
+        {category && <Badge className="mb-1">{category}</Badge>}
+        <h2 className="text-lg font-semibold text-ink">{name}</h2>
+        {description && <p className="truncate text-sm text-ink/70">{description}</p>}
+      </div>
+      {minPrice !== null && (
+        <p className="whitespace-nowrap text-xl font-semibold text-ink">Desde ${minPrice}</p>
       )}
-      <h2 className="font-semibold text-ink">{name}</h2>
-      {minPrice !== null && <p className="mt-1 text-sm text-ink/70">Desde ${minPrice}</p>}
     </div>
   );
 }
