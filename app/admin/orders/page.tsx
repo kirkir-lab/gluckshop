@@ -62,7 +62,8 @@ export default function AdminOrdersPage() {
         </select>
       </div>
 
-      <table className="w-full rounded-lg bg-white shadow">
+      <div className="overflow-x-auto rounded-lg bg-white shadow">
+      <table className="w-full">
         <thead>
           <tr className="border-b text-left">
             <th className="p-3">Cliente</th>
@@ -96,6 +97,7 @@ export default function AdminOrdersPage() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

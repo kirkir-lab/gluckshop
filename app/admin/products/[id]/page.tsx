@@ -146,7 +146,8 @@ export default function EditProductPage() {
 
       <div className="rounded-lg bg-white p-6 shadow">
         <h2 className="mb-4 text-lg font-bold">Variantes</h2>
-        <table className="mb-4 w-full text-left">
+        <div className="mb-4 overflow-x-auto">
+        <table className="w-full text-left">
           <thead>
             <tr className="border-b">
               <th className="p-2">Tamaño</th>
@@ -183,6 +184,7 @@ export default function EditProductPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         <div className="flex flex-wrap gap-2">
           <input
