@@ -1,17 +1,21 @@
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Product, Variant } from "@/lib/types";
 
-export type ProductListItem = Product & { minPrice: number | null };
+export type ProductListItem = Product & { minPrice: number | null; thumbnailUrl: string | null };
 
 export async function getActiveProducts(): Promise<ProductListItem[]> {
   const { data, error } = await supabaseBrowser()
     .from("products")
-    .select("id, name, description, category, status, images, created_at, updated_at, variants(price)")
+    .select("id, name, description, category, status, images, created_at, updated_at, variants(price, image_url)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((p) => {
-    const prices = (p.variants ?? []).map((v: { price: number }) => Number(v.price));
+    const variants = (p.variants ?? []) as { price: number; image_url: string | null }[];
+    const prices = variants.map((v) => Number(v.price));
+    // Images are uploaded per-variant in the admin panel — products.images is
+    // rarely set directly, so fall back to the first variant with a photo.
+    const variantImage = variants.find((v) => v.image_url)?.image_url ?? null;
     return {
       id: p.id,
       name: p.name,
@@ -22,6 +26,7 @@ export async function getActiveProducts(): Promise<ProductListItem[]> {
       createdAt: p.created_at,
       updatedAt: p.updated_at,
       minPrice: prices.length > 0 ? Math.min(...prices) : null,
+      thumbnailUrl: p.images?.[0] ?? variantImage,
     };
   });
 }

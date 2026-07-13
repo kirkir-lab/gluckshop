@@ -30,7 +30,7 @@ export default async function HomePage() {
               <ProductCard
                 name={p.name}
                 category={p.category}
-                imageUrl={p.images[0] ?? null}
+                imageUrl={p.thumbnailUrl}
                 minPrice={p.minPrice}
                 description={p.description}
               />
