@@ -130,8 +130,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        mint: "#8FF0D6",
-        "mint-dark": "#5FD9B8",
+        --gris-medio: #808080;
+  --turquesa-oscuro: #00CED1;
         yellow: "#FFC93C",
         ink: "#1A1A1A",
       },
