@@ -1,0 +1,14 @@
+<svg viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <g fill="none" stroke="#1A1A1A" stroke-linecap="round">
+    <path d="M -60 120 C 260 40, 560 260, 940 120 S 1420 260, 1500 90" stroke-width="2" opacity="0.10" />
+    <path d="M -60 30 C 420 190, 300 420, 780 320 S 1260 480, 1520 260" stroke-width="1.4" opacity="0.08" />
+    <path d="M -60 430 C 240 360, 520 560, 860 440 S 1300 340, 1500 520" stroke-width="1.8" opacity="0.09" />
+    <path d="M -60 690 C 300 610, 600 820, 940 690 S 1340 560, 1500 760" stroke-width="1.4" opacity="0.07" />
+    <path d="M 120 -60 C 210 220, 30 400, 220 640 S 100 860, 180 960" stroke-width="1.6" opacity="0.08" />
+    <path d="M 1230 -60 C 1100 180, 1330 360, 1160 600 S 1300 820, 1220 960" stroke-width="1.6" opacity="0.08" />
+    <path d="M -60 850 C 260 760, 520 920, 900 860 S 1360 780, 1500 900" stroke-width="1.2" opacity="0.06" />
+    <path d="M 640 -60 C 700 120, 560 220, 680 340" stroke-width="1.2" opacity="0.07" />
+    <path d="M 1010 560 C 1050 600, 1000 630, 1040 660 S 1000 700, 1040 730" stroke-width="1.4" stroke-dasharray="1 10" opacity="0.14" />
+    <path d="M 260 130 C 300 170, 250 200, 290 230 S 250 270, 290 300" stroke-width="1.4" stroke-dasharray="1 10" opacity="0.12" />
+  </g>
+</svg>
