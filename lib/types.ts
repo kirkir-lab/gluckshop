@@ -49,9 +49,9 @@ export type Order = {
   pickupNote: string | null;
   shippingZoneId: string | null;
   shippingCost: number;
-  paymentMethod: "mercadopago" | "transfer";
+  paymentMethod: "webpay" | "transfer";
   status: OrderStatus;
-  mpPaymentId: string | null;
+  paymentReference: string | null;
   total: number;
   createdAt: string;
 };
