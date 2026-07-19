@@ -1,6 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 
-export async function markWebhookProcessed(eventId: string): Promise<boolean> {
+export async function markPaymentEventProcessed(eventId: string): Promise<boolean> {
   const { data, error } = await supabaseServer()
     .from("webhook_events")
     .insert({ id: eventId })
