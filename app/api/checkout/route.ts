@@ -77,30 +77,22 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  if (body.paymentMethod === "mercadopago") {
-    const { data: items, error: itemsError } = await db
-      .from("order_items")
-      .select("variant_id, quantity, unit_price")
-      .eq("order_id", orderId);
+  if (body.paymentMethod === "webpay") {
+    const { data: order, error: orderError } = await db.from("orders").select("total").eq("id", orderId).single();
 
-    if (itemsError || !items || items.length === 0) {
+    if (orderError || !order) {
       return NextResponse.json(
         { error: "No pudimos generar el link de pago. Contactanos con tu número de pedido." },
         { status: 500 }
       );
     }
 
-    const { createPreference } = await import("@/lib/mercadopago/client");
-    const redirectUrl = await createPreference({
-      orderId,
-      items: items.map((i) => ({
-        title: `Variante ${i.variant_id}`,
-        unitPrice: Number(i.unit_price),
-        quantity: i.quantity,
-      })),
-      shippingCost,
-    });
+    const { createTransaction } = await import("@/lib/webpay/client");
+    const { token, url } = await createTransaction({ orderId, amount: order.total });
 
+    await db.from("orders").update({ payment_reference: token }).eq("id", orderId);
+
+    const redirectUrl = `/api/webpay/redirect?token=${encodeURIComponent(token)}&url=${encodeURIComponent(url)}`;
     return NextResponse.json({ orderId, redirectUrl });
   }
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Environment } from "transbank-sdk";
 
-const ALLOWED_ORIGINS = new Set([Environment.Integration, Environment.Production]);
+const ALLOWED_ORIGINS: Set<string> = new Set([Environment.Integration, Environment.Production]);
 
 export function isAllowedWebpayOrigin(url: string): boolean {
   try {
