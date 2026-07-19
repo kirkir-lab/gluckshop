@@ -1,6 +1,6 @@
 # Gluck Shop
 
-Ecommerce de almohadones, puffs y mantas. Next.js 16 (App Router) + TypeScript + Tailwind CSS, Supabase (Postgres + Storage), Mercado Pago Checkout Pro, checkout 100% invitado. Panel `/admin` con auth propia (bcrypt + cookie firmada, no Supabase Auth).
+Ecommerce de almohadones, puffs y mantas. Next.js 16 (App Router) + TypeScript + Tailwind CSS, Supabase (Postgres + Storage), Webpay Plus (Transbank), checkout 100% invitado. Panel `/admin` con auth propia (bcrypt + cookie firmada, no Supabase Auth).
 
 Ver `docs/superpowers/specs/` y `docs/superpowers/plans/` para el detalle de diseño e implementación de cada feature.
 
@@ -8,7 +8,7 @@ Ver `docs/superpowers/specs/` y `docs/superpowers/plans/` para el detalle de dis
 
 - Next.js 16 (App Router), TypeScript, Tailwind CSS 4
 - Supabase Postgres (datos) + Supabase Storage (imágenes de producto)
-- Mercado Pago Checkout Pro (SDK oficial) + webhook idempotente
+- Webpay Plus (Transbank, SDK oficial `transbank-sdk`) + confirmación idempotente en `/api/webpay/return`
 - Vitest para tests unitarios/integración
 
 ## Setup local
@@ -25,8 +25,8 @@ Todas están documentadas en `.env.local.example`:
 
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — del proyecto de Supabase (Project Settings → API).
 - `SESSION_SECRET` — mínimo 32 caracteres, generar con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-- `MERCADOPAGO_ACCESS_TOKEN` — access token de Mercado Pago (test o producción según el entorno).
-- `NEXT_PUBLIC_SITE_URL` — URL pública del sitio (`http://localhost:3000` en dev; el dominio real en producción — Mercado Pago lo usa para `back_urls` y `notification_url` del webhook).
+- `WEBPAY_COMMERCE_CODE`, `WEBPAY_API_KEY`, `WEBPAY_ENVIRONMENT` (`integration` | `production`) — credenciales de Transbank. En `integration` sin `WEBPAY_COMMERCE_CODE`/`WEBPAY_API_KEY` seteados, se usan las credenciales públicas de prueba que trae el SDK.
+- `NEXT_PUBLIC_SITE_URL` — URL pública del sitio (`http://localhost:3000` en dev; el dominio real en producción — Webpay lo usa como base de `returnUrl` en `/api/webpay/return`).
 - `NEXT_PUBLIC_STORE_WHATSAPP` — número de WhatsApp de la tienda en formato internacional sin `+` ni espacios (ej. `5491122334455`), usado en el link de coordinación de pago por transferencia.
 
 ## Migrar a otro proyecto de Supabase / Vercel
@@ -43,8 +43,8 @@ El proyecto de Supabase (`gluck-shop`, temporal) y cualquier deploy de Vercel he
 **Vercel (proyecto nuevo):**
 1. Conectar este repo a un proyecto de Vercel en la cuenta definitiva.
 2. Cargar todas las variables de entorno de `.env.local.example` en Vercel (Project Settings → Environment Variables), con los valores del Supabase nuevo y `NEXT_PUBLIC_SITE_URL` apuntando al dominio real de producción.
-3. Si vas a usar Mercado Pago en producción, usar el `MERCADOPAGO_ACCESS_TOKEN` de producción (no el de test) y confirmar que `NEXT_PUBLIC_SITE_URL` sea el dominio final antes del primer deploy — el webhook (`notification_url`) y los `back_urls` de Checkout Pro se arman con esa variable.
-4. Deploy. Verificar el flujo completo (catálogo → checkout → transferencia y, si corresponde, Mercado Pago) contra el proyecto nuevo antes de considerarlo listo para uso real.
+3. Si vas a usar Webpay en producción, setear `WEBPAY_COMMERCE_CODE`/`WEBPAY_API_KEY` de producción y `WEBPAY_ENVIRONMENT=production`, y confirmar que `NEXT_PUBLIC_SITE_URL` sea el dominio final antes del primer deploy — el `returnUrl` de `/api/webpay/return` se arma con esa variable.
+4. Deploy. Verificar el flujo completo (catálogo → checkout → transferencia y, si corresponde, Webpay) contra el proyecto nuevo antes de considerarlo listo para uso real.
 
 ## Testing
 
