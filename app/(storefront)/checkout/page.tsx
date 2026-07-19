@@ -24,7 +24,7 @@ export default function CheckoutPage() {
     address: "",
     pickupNote: "",
   });
-  const [paymentMethod, setPaymentMethod] = useState<"mercadopago" | "transfer">("mercadopago");
+  const [paymentMethod, setPaymentMethod] = useState<"webpay" | "transfer">("webpay");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
@@ -250,9 +250,9 @@ export default function CheckoutPage() {
             <RadioCardGroup
               name="Forma de pago"
               value={paymentMethod}
-              onChange={(v) => setPaymentMethod(v as "mercadopago" | "transfer")}
+              onChange={(v) => setPaymentMethod(v as "webpay" | "transfer")}
               options={[
-                { value: "mercadopago", label: "Mercado Pago", description: "Pago online" },
+                { value: "webpay", label: "Webpay Plus", description: "Pago online con tarjetas chilenas" },
                 { value: "transfer", label: "Transferencia / WhatsApp", description: "Coordinás por WhatsApp" },
               ]}
             />
